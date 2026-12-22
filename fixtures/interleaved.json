@@ -1,0 +1,37 @@
+[
+  {
+    "version":1,"runId":"r1","sequence":1,"targetId":"sprite","threadId":"a","blockId":"p",
+    "op":"read","name":"stack","path":"$.top","beforeRevision":"z","afterRevision":"z","diff":{"value":1},
+    "catalog":{"id":"fixed-stack","version":"1.0.0","operationId":"push","invocationId":"push-1"}
+  },
+  {
+    "version":1,"runId":"r1","sequence":2,"targetId":"sprite","threadId":"b",
+    "op":"enter","callId":"b-1","functionName":"sort"
+  },
+  {
+    "version":1,"runId":"r1","sequence":3,"targetId":"sprite","threadId":"a",
+    "op":"write","name":"stack","path":"$.items[1]","beforeRevision":"z","afterRevision":"a","diff":{"before":null,"after":7},
+    "catalog":{"id":"fixed-stack","version":"1.0.0","operationId":"push","invocationId":"push-1"}
+  },
+  {
+    "version":1,"runId":"r1","sequence":4,"targetId":"sprite","threadId":"b",
+    "op":"compare","name":"array","path":"$","diff":{"indices":[0,1]}
+  },
+  {
+    "version":1,"runId":"r1","sequence":5,"targetId":"sprite","threadId":"a",
+    "op":"write","name":"stack","path":"$.top","beforeRevision":"a","afterRevision":"q","diff":{"before":1,"after":2},
+    "catalog":{"id":"fixed-stack","version":"1.0.0","operationId":"push","invocationId":"push-1"}
+  },
+  {
+    "version":1,"runId":"r1","sequence":6,"targetId":"sprite","threadId":"b",
+    "op":"swap","name":"array","path":"$","beforeRevision":"rev2","afterRevision":"rev1","diff":{"indices":[0,1]}
+  },
+  {
+    "version":1,"runId":"r1","sequence":7,"targetId":"sprite","threadId":"b",
+    "op":"return","callId":"b-1","functionName":"sort"
+  },
+  {
+    "version":1,"runId":"r1","sequence":8,"targetId":"sprite","threadId":"a",
+    "op":"insert","name":"array","path":"$[4]","beforeRevision":"rev1","error":{"code":"INDEX_OUT_OF_RANGE"}
+  }
+]
