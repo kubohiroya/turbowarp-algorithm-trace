@@ -1,11 +1,10 @@
-import {test} from 'node:test';
+import {test, vi} from 'vitest';
 import assert from 'node:assert/strict';
-import {getTraceHub} from '../src/index.ts';
-import {getTraceHub as otherBundle} from '../src/index.ts?bundle=2';
+import {getTraceHub, type TraceEvent} from '../src/index.ts';
 import fixture from '../fixtures/interleaved.json' with {type: 'json'};
 
 const filter = {targetId: 'sprite', name: 'array'};
-const read = {...filter, threadId: 't', op: 'read', path: '$[0]'};
+const read = {...filter, threadId: 't', op: 'read', path: '$[0]'} as const;
 
 test('selection precedes detail construction and serialization, clone is opt-in', () => {
   const session = getTraceHub({}).start('r');
@@ -36,28 +35,35 @@ test('selection precedes detail construction and serialization, clone is opt-in'
 
 test('interleaved fixture, one logical push, no duplicated swap or failed commit', () => {
   const stream = getTraceHub({}).start('r1');
-  const events = [];
+  const events: TraceEvent[] = [];
   stream.subscribe({targetId: 'sprite'}, event => events.push(event));
-  for (const input of fixture) {
+  for (const input of fixture as TraceEvent[]) {
     const {version, runId, sequence, beforeRevision, afterRevision, diff, error, ...header} = input;
-    stream.emit(header, () => ({beforeRevision, afterRevision, diff, error}));
+    assert.equal(version, 1);
+    assert.equal(runId, stream.runId);
+    assert.equal(sequence, events.length + 1);
+    stream.emit(header, () => ({
+      ...(beforeRevision !== undefined && {beforeRevision}),
+      ...(afterRevision !== undefined && {afterRevision}),
+      ...(error && {error}), diff
+    }));
   }
   assert.deepEqual(events, fixture);
   const operations = events.filter(event => event.catalog?.operationId === 'push');
   assert.deepEqual(operations.map(event => event.op), ['read', 'write', 'write']);
-  assert.equal(new Set(operations.map(event => event.catalog.invocationId)).size, 1);
-  assert.deepEqual(events.filter(e => e.name === 'array' && !e.error).map(e=>e.op), ['compare','swap']);
-  assert.equal(events.at(-1).afterRevision, undefined);
+  assert.equal(new Set(operations.map(event => event.catalog?.invocationId)).size, 1);
+  assert.deepEqual(events.filter(e => 'name' in e && e.name === 'array' && !e.error).map(e=>e.op), ['compare','swap']);
+  assert.equal(events.at(-1)?.afterRevision, undefined);
 });
 
 test('detached JSON, exception isolation and re-entry protection', () => {
   const stream = getTraceHub({}).start('run');
-  const events = [];
+  const events: TraceEvent[] = [];
   const source = {value:[5]};
   let nested = 0;
   stream.subscribe(filter, event => {
     stream.emit(read, () => { nested++; return {}; });
-    event.diff.value[0] = 99;
+    (event.diff as typeof source).value[0] = 99;
   });
   stream.subscribe(filter, () => {throw new Error('observer failure');});
   stream.subscribe(filter, event => events.push(event));
@@ -66,17 +72,19 @@ test('detached JSON, exception isolation and re-entry protection', () => {
   source.value[0] = 42;
   stream.emit(read, () => ({diff:source}));
   assert.equal(nested, 0);
-  assert.deepEqual(events.map(e=>[e.sequence,e.diff.value[0]]), [[1,5],[2,42]]);
+  assert.deepEqual(events.map(e=>[e.sequence,(e.diff as typeof source).value[0]]), [[1,5],[2,42]]);
 });
 
-test('multiple bundles, isolation, restart, stale handles and disposal', () => {
+test('multiple bundles, isolation, restart, stale handles and disposal', async () => {
+  vi.resetModules();
+  const {getTraceHub: otherBundle} = await import('../src/index.ts');
   const runtime = {};
   const hub = getTraceHub(runtime);
   assert.notEqual(getTraceHub, otherBundle);
   assert.equal(otherBundle(runtime), hub);
   assert.notEqual(getTraceHub({}), hub);
   const a = hub.start('a');
-  const events = [];
+  const events: TraceEvent[] = [];
   a.subscribe(filter, event => events.push(event));
   a.emit(read);
   const b = hub.start('b');

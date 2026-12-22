@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Trace API · TurboWarp Algorithm Trace</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <a lang="ja" href="ja/">日本語</a>
+  <h1>TurboWarp Algorithm Trace</h1>
+  <p>Which elements did binary search read? Observe a single array while the program runs, even if none of its values change.</p>
+  <h2>Observe a read</h2>
+  <pre><code>import {getTraceHub} from '@kubohiroya/turbowarp-algorithm-trace';
+
+const hub = getTraceHub(runtime);
+const run = hub.start('search-1');
+const target = {targetId: 'sprite', name: 'scores'};
+const unsubscribe = run.subscribe(target, console.log);
+run.emit({...target, threadId: 'a', op: 'read', path: '$[1]'},
+  () =&gt; ({diff: {value: 8}}));
+unsubscribe();
+hub.stop();
+hub.dispose();</code></pre>
+  <p>The host supplies a shared, extensible runtime object. Start once per run. Only the original sprite matches this filter. Add <code>cloneId</code> for a clone. Omit <code>name</code> for every operation on the target.</p>
+  <h2>Read the event stream</h2>
+  <p>Use <code>runId</code> and <code>sequence</code> for ordering. Revision strings identify data versions. In the <a href="fixtures/interleaved.json">example stream</a>, events 1, 3 and 5 share a single push invocation. Event 8 is a failed insertion and leaves the array unchanged.</p>
+  <p>Callbacks run synchronously. Nested events are ignored. Payloads must contain JSON values. The session stores no history. Starting another session releases all subscriptions.</p>
+  <a href="https://github.com/kubohiroya/turbowarp-algorithm-trace/blob/main/src/contract.ts">Event types</a>
+</main>
+<script type="module" src="https://kubohiroya.github.io/turbowarp-plus-site-header/dist/auto.js"></script>
+</body>
+</html>

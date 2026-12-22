@@ -1,26 +1,35 @@
-# TurboWarp Algorithm Trace
+# TurboWarp-Algorithm-Trace
 
-[Plus Epic #245](https://github.com/kubohiroya/turbowarp-plus-packages/issues/245) /
-[観測契約 #246](https://github.com/kubohiroya/turbowarp-plus-packages/issues/246)
+<img src="assets/block-icon.svg" alt="" width="48" height="48">
 
-複数の拡張から同一実行の操作を受け取り、対象ごとの購読者へ同期配信する。型だけを使う場合は `./contract` を参照する。実行時依存はない。
+English | [日本語](README.ja.md)
 
-## 検証
+Inspect the operations of a running TurboWarp algorithm. Subscribe to one sprite or clone and follow reads, writes and function calls in the order they occur.
 
-Node.js 22.18以降で実行する。テストはTypeScriptソースを直接読み込む。
+[API guide](https://kubohiroya.github.io/turbowarp-algorithm-trace/) · [Design](ADR.md) · [Example events](fixtures/interleaved.json) · [Issue #246](https://github.com/kubohiroya/turbowarp-plus-packages/issues/246)
+
+## What it does
+
+This ESM library supplies a synchronous event channel and the type-only entry point `@kubohiroya/turbowarp-algorithm-trace/contract`. A host starts one session for each run and injects the same session into each producer. A consumer can observe the whole target or select a named value. An exact clone ID selects a clone. Omitting it selects the original.
+
+## Requirements and safety
+
+Use Node.js 24 or later for development. The library has no runtime dependencies, storage, block registration or network access. Keep callbacks short and synchronous. Only provide JSON data that the observer is allowed to see. With no matching subscription the event payload is never computed. Subscribers receive one frozen copy. A failed callback leaves other observers running.
+
+## Try it locally
 
 ```sh
-npm ci --ignore-scripts
-npm run build
-npm test
+pnpm install --frozen-lockfile
+pnpm run check
+pnpm run pages:build
 ```
 
-## 接続例
+After publication the pinned dependency is `@kubohiroya/turbowarp-algorithm-trace@0.1.0`. Run this example from a local build in an ES module.
 
 ```js
 import {getTraceHub} from './dist/index.js';
 
-const runtime = {}; // 実際にはホストから渡された同じruntimeオブジェクトを使う
+const runtime = {};
 const hub = getTraceHub(runtime);
 const session = hub.start('lesson-1');
 const target = {targetId: 'sprite', name: 'scores'};
@@ -33,6 +42,8 @@ hub.stop();
 hub.dispose();
 ```
 
-ホストが実行開始時に一度だけ `start` し、同じセッションを各拡張の `DataTraceSink` として渡す。購読は観測対象の操作より前に設定する。`cloneId` 省略時は原本だけ、`name` 省略時はその対象の全データと関数呼び出しを受け取る。停止後は再登録する。
+The observer receives one read event with sequence 1. Starting a new run invalidates old subscriptions. Register observers again when the project restarts.
 
-[設計と制限](ADR.md)・[複数スレッドの配信例](fixtures/interleaved.json)
+## License
+
+[MPL-2.0](LICENSE)

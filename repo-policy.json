@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "productName": "TurboWarp-Algorithm-Trace",
+  "packageType": "library",
+  "licensePolicy": "mpl-2.0",
+  "readmeLanguages": [
+    "en",
+    "ja"
+  ],
+  "canonicalReadme": "README.md",
+  "localizedReadmes": {
+    "ja": "README.ja.md"
+  },
+  "blockIcon": "assets/block-icon.svg",
+  "sharedSiteHeader": "https://kubohiroya.github.io/turbowarp-plus-site-header/dist/auto.js",
+  "node": {
+    "minimum": "24"
+  },
+  "packageManager": "pnpm",
+  "requiredFiles": [
+    "README.md",
+    "README.ja.md",
+    "LICENSE",
+    "ADR.md"
+  ],
+  "exceptions": {
+    "upstreamFork": false,
+    "mixedContentLicenses": false,
+    "legacyPackageName": false,
+    "thirdPartyBundle": false
+  },
+  "migrationChecklist": [
+    "Keep English and Japanese guides, examples and public types in sync.",
+    "Run pnpm run check before release. Configure the release.yml trusted publisher on npm."
+  ],
+  "libraryExceptions": [
+    "This ESM library has no Scratch blocks, extension registration, docsURI, resource manifest or SB3. The example is an executable trace fixture and the icon identifies the package.",
+    "The TypeScript build produces JS modules and declarations for npm. Release assets are the npm archive and MPL license. No extension bundle or extension ZIP is produced.",
+    "CI builds dist from source. npm includes dist. Git stores only source and tests."
+  ]
+}
