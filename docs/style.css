@@ -1,0 +1,6 @@
+:root {color-scheme: light dark; font: 1rem/1.65 system-ui, sans-serif}
+main {max-width: 46rem; margin: 2rem auto; padding: 0 1rem; overflow-wrap: anywhere}
+h1 {line-height: 1.2}
+pre {overflow-x: auto; padding: 1rem; border-inline-start: .3rem solid #397d87; background: #397d871a}
+code {font-size: .95em}
+a:focus-visible {outline: 3px solid currentColor; outline-offset: 3px}

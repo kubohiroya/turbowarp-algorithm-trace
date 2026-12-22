@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>操作を観察する · TurboWarp Algorithm Trace</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main>
+  <a lang="en" href="../">English</a>
+  <h1>TurboWarp Algorithm Trace</h1>
+  <p>二分探索でどの要素を調べたでしょうか。配列の値が変わらなくても、読み出しの順序を観察できます。</p>
+  <h2>読み出しを観察する</h2>
+  <pre><code>import {getTraceHub} from '@kubohiroya/turbowarp-algorithm-trace';
+
+const hub = getTraceHub(runtime);
+const run = hub.start('search-1');
+const target = {targetId: 'sprite', name: 'scores'};
+const unsubscribe = run.subscribe(target, console.log);
+run.emit({...target, threadId: 'a', op: 'read', path: '$[1]'},
+  () =&gt; ({diff: {value: 8}}));
+unsubscribe();
+hub.stop();
+hub.dispose();</code></pre>
+  <p>ホストが拡張可能な共通のruntimeオブジェクトを渡し、実行ごとに一度だけ開始します。この例は原本だけを購読します。クローンは<code>cloneId</code>で指定します。対象の全操作を見るときは<code>name</code>を省略します。</p>
+  <h2>操作の順序を読む</h2>
+  <p>順序は<code>runId</code>と<code>sequence</code>で確認します。revisionはデータの版を表します。<a href="../fixtures/interleaved.json">配信例</a>の連番1・3・5は1回のpushを実装する操作です。連番8は挿入に失敗したため、配列は変わりません。</p>
+  <p>購読処理は同期的に実行し、再入は無視します。値はJSON形式で渡してください。セッションは履歴を保存しません。再実行時にはすべての購読を解除します。</p>
+  <a href="https://github.com/kubohiroya/turbowarp-algorithm-trace/blob/main/src/contract.ts">イベントの型定義</a>
+</main>
+<script type="module" src="https://kubohiroya.github.io/turbowarp-plus-site-header/dist/auto.js"></script>
+</body>
+</html>
