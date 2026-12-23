@@ -24,7 +24,7 @@ pnpm run check
 pnpm run pages:build
 ```
 
-公開後の版指定は `@kubohiroya/turbowarp-algorithm-trace@0.1.0` です。手元のビルドでは次の例をESモジュールとして実行できます。
+公開後の版指定は `@kubohiroya/turbowarp-algorithm-trace@0.2.0` です。手元のビルドでは次の例をESモジュールとして実行できます。
 
 ```js
 import {getTraceHub} from './dist/index.js';
