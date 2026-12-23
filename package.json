@@ -1,6 +1,6 @@
 {
   "name": "@kubohiroya/turbowarp-algorithm-trace",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A typed event stream for inspecting TurboWarp algorithms across threads, targets and clones.",
   "author": {
     "name": "Hiroya Kubo",

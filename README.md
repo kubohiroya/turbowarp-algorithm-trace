@@ -24,7 +24,7 @@ pnpm run check
 pnpm run pages:build
 ```
 
-After publication the pinned dependency is `@kubohiroya/turbowarp-algorithm-trace@0.1.0`. Run this example from a local build in an ES module.
+After publication the pinned dependency is `@kubohiroya/turbowarp-algorithm-trace@0.2.0`. Run this example from a local build in an ES module.
 
 ```js
 import {getTraceHub} from './dist/index.js';
