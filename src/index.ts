@@ -120,3 +120,4 @@ export function getTraceHub(runtime: object): TraceHub {
   Object.defineProperty(owner, key, {value: hub, configurable: true});
   return hub;
 }
+export {createHistory, type Counts, type Frame} from './history.js';
